@@ -1,0 +1,87 @@
+/* The day calendar in the writing box, bound in the book's cloth. The page's
+   margin stays empty until one of its leaves is chosen. */
+:root:not([data-layout="desk"]) .modes [data-mode="daily"] { display: none; }
+
+.implements:has(> .calendar) { position: relative; }
+/* The slip keeps the height it has with a level's crest. */
+.suzuri:has(.calendar) .plate { min-height: 4.1em; }
+.calendar {
+  position: absolute;
+  inset: 1% 4.8% 3.4%;
+  padding-top: 27px;
+  text-align: center;
+  font-family: var(--font-print);
+}
+.calendar .binding { position: absolute; inset: 0 -3px auto; height: 30px; }
+.calendar .cloth {
+  position: relative;
+  height: 100%;
+  border-radius: 4px 4px 0 0;
+  background: repeating-linear-gradient(48deg, #ffffff0b 0 1px, transparent 1px 3px),
+    linear-gradient(#365945, #26493c 60%, #1c3e33 86%, #be9855 88% 95%, #1b372d);
+  box-shadow: 0 3px 5px #4e391c50;
+}
+.calendar .cloth svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.calendar .stub { position: absolute; left: 3px; top: 100%; width: calc(100% - 6px); height: 13px; filter: drop-shadow(0 1.5px 1px #5d381966); }
+.calendar .leaf {
+  box-sizing: border-box;
+  height: 100%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding: 0 5.4%;
+  border-radius: 0 0 2px 2px;
+  background: linear-gradient(#e6d3a8, #fff8e6 14px);
+  box-shadow: 0 2px #c9ab72, 0 4px #fff3d4, 0 6px #d4b981, 0 8px #fff3d4, 0 10px #c9ab72,
+    -5px 16px 13px #48280b66, 2px 5px 6px #3c260f4d;
+  transform-origin: 0 0;
+}
+.calendar .date {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: min(1.7dvh, 17px);
+  margin: 0;
+  padding-top: 14px;
+  color: var(--ink);
+  font-size: 1.15em;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.calendar .date strong {
+  font-size: min(12.5dvh, 6em);
+  font-weight: 600;
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+  font-variant-numeric: lining-nums;
+  color: #26493c;
+}
+/* The day's three leaves, one under the other, each with the player's own mark:
+   the stroke of a page begun, the blossom of one solved. */
+.calendar .grade {
+  width: 100%;
+  height: clamp(48px, 7.6dvh, 74px);
+  display: grid;
+  grid-template-columns: 2.7em minmax(0, 1fr) 4.6em;
+  align-items: center;
+  gap: .8em;
+  padding: 0 .4em;
+  border-top: 1px solid #ad9c7d88;
+  color: var(--ink);
+  font: 600 1.2em var(--font-print);
+  text-align: left;
+}
+.calendar .grade > svg { height: 2.2em; width: 2.2em; justify-self: center; }
+.calendar .grade .done { justify-self: center; height: 2.3em; width: 2.3em; }
+.calendar .grade .done svg { display: block; width: 100%; height: 100%; }
+.calendar .grade .stroke { position: relative; height: .6em; }
+.calendar .grade:active { background: #ead9b480; }
+@media (hover: hover) { .calendar .grade:hover { background: #f1e3c280; } }
+
+/* The leaf coming off (leaf.js): only the calendar and the
+   empty page are left of the old view. */
+.still.tearing { visibility: hidden; background: none; overflow: clip; }
+.still.tearing :is(.calendar, .folio) { visibility: visible; }
+
+/* The pens lie alone in the tray of the day. */
+.implements.pens { grid-template-rows: 64% 1fr; }
+.pens .tray { grid-template-rows: 1fr; }

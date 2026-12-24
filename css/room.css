@@ -1,0 +1,172 @@
+/* The room (DESIGN.md §2, D208): on the desk layout every screen lies on one
+   tatami mat, under one bar, in one light and one set of inks. The desk, the
+   book and the scroll lay their own objects on it (desk.css, book.css,
+   study.css). A screen without an object of its own lies on a plain sheet,
+   and what opens over a screen is a slip of the same paper. */
+:root[data-layout="desk"] {
+  color-scheme: light;
+  --bar: 56px;
+  --paper: #fff7e5;
+  --page: var(--paper);
+  --ink: #30362e;
+  --ink-2: #465345;
+  --ink-3: #5d6356;
+  --action: #23574a;
+  --rule: #dcd1b9;
+  --rule-strong: #ad9c7d;
+  --hover: #f3e8cd;
+  --pencil: #444e5b;
+  --accent: #285d84;
+  --select: #d3e2e5;
+  --peer: #eeeee3;
+  --cell-hover: #e7ece3;
+  --cover: #e2e8e7;
+  --grid-major: #485548;
+  --grid-minor: #adae99;
+  --idea-single: #1f6857;
+  --idea-count: #934e09;
+  --idea-cases: #5e419d;
+  --idea-fail: #a3352c;
+  --idea-fail-soft: #f6ddd5;
+  --blossom: #bf437c;
+  /* Keep a literal tint. Chrome can interpolate color-mix() to black in SVG fills. */
+  --completion-wash: #efbdd0;
+  --completion-residue: #f8dfe5;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --fibres: image-set(url(washi.webp) 2x);
+  --grain: image-set(url(grain.webp) 2x);
+  --washi: var(--fibres), var(--paper);
+  --edges: 0 2px #c9ab72, 0 4px #fff3d4, 0 6px #d4b981, 0 8px #fff3d4;
+  /* The still life in the corner, tea-day.png. */
+  --tea: min(34vw, 46dvh);
+  --mat:
+    linear-gradient(119deg, #4a3e2324 7%, transparent 8% 59%, #755c3121 60% 65%, transparent 66%),
+    linear-gradient(transparent 77%, #443921 77% 77.5%, #344535 77.5% 80%, #514121 80% 80.4%, transparent 80.4%),
+    repeating-linear-gradient(90deg, #66542e24 0 1px, transparent 1px 14px, #fff5c236 14px 15px, transparent 15px 28px),
+    repeating-linear-gradient(#c9b576, #e8d69c 1px, #e0cb8e 3px, #d0bb80 4px);
+}
+/* Evening, the dark appearance: the same mat at dusk, the paper by candlelight. */
+:root[data-layout="desk"][data-light="evening"] {
+  --fibres: image-set(url(washi-evening.webp) 2x);
+  --paper: #f8ecd2;
+  --mat:
+    linear-gradient(119deg, #192c3c33 7%, transparent 8% 59%, #13283726 60% 65%, transparent 66%),
+    linear-gradient(transparent 77%, #182736 77% 77.5%, #1a3033 77.5% 80%, #102535 80% 80.4%, transparent 80.4%),
+    repeating-linear-gradient(90deg, #10233133 0 1px, transparent 1px 14px, #c7d7bb22 14px 15px, transparent 15px 28px),
+    repeating-linear-gradient(#405665, #708592 1px, #617988 3px, #506777 4px);
+}
+
+[data-layout="desk"] .view { background: var(--mat); }
+
+[data-layout="desk"] .bar {
+  --ink: #fff7df;
+  --ink-2: #f3edda;
+  --accent: #ffce89;
+  --hover: #486758;
+  --choice-line: #f4cb84;
+  background: linear-gradient(110deg, #193c34, #365849), var(--grain);
+  background-blend-mode: multiply;
+  border-bottom: 2px solid #18362e;
+  box-shadow: inset 0 -1px #caac73, 0 2px 4px #49310f36;
+  & :is(.modes a, .wordmark, .button) { font: 500 18px var(--font-print); letter-spacing: .01em; }
+  & .wordmark { font-size: 21px; }
+  & .wordmark svg { color: var(--accent); }
+  & .modes [aria-current="page"]::after {
+    height: 3px;
+    mask: url(brush.svg) center / 100% 100% no-repeat;
+    transform-origin: left;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .modes [aria-current="page"]::after { animation: ink-tab .24s ease-out; }
+  }
+}
+@keyframes ink-tab { from { transform: scaleX(0); } }
+
+.page-modes[hidden] { display: none; }
+[data-layout="desk"] .page-modes { margin-right: var(--space-6); }
+
+/* A plain sheet for Compare. */
+[data-layout="desk"] .view[data-mode="compare"] {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 12px max(14px, 50% - 740px) 20px;
+    border-radius: 3px;
+    background: var(--washi);
+    box-shadow: var(--edges), -6px 14px 14px #48280b57;
+  }
+  & :is(.title, .lead, h2, h3) { font-family: var(--font-print); letter-spacing: normal; }
+}
+
+/* A laptop's short window: long text scrolls in its own frame, the page stays put. */
+@media (max-height: 800px) {
+  [data-layout="desk"] .view[data-mode="compare"] .side { overflow-y: auto; }
+}
+
+/* Slips of paper over the page: a question, the settings, a message. The ruled
+   line inside the edge is the title slip's (seals.titlePlate). */
+[data-layout="desk"] :is(.dialog, .keys, .tip, .error) {
+  border: 0;
+  background: linear-gradient(#0000, #0000) padding-box, var(--washi);
+  outline: 1px solid #a98d5a;
+  outline-offset: -7px;
+  box-shadow: 0 1px #fff7df, 0 2px 1px #8d6b38, -5px 12px 22px #3b230b66;
+  color: var(--ink);
+}
+[data-layout="desk"] .tip { outline-offset: -4px; padding: var(--space-5) var(--space-6); }
+[data-layout="desk"] .keys { padding: var(--space-8) var(--space-9); top: calc(var(--bar) + var(--space-4)); font-size: var(--text-base); }
+[data-layout="desk"] :is(.settings dt, .dialog h2, .error .title) { font-family: var(--font-print); font-weight: 600; letter-spacing: normal; }
+[data-layout="desk"] .settings { width: auto; & .choice { font-size: var(--text-base); } }
+[data-layout="desk"] .dialog {
+  padding: var(--space-9) var(--space-10);
+  & h2 { font-size: var(--text-2xl); }
+  & textarea { background: #fffdf4; font-size: var(--text-base); }
+}
+[data-layout="desk"] :is(.dialog, .error) .button.primary {
+  height: 52px;
+  padding-inline: var(--space-8);
+  color: #fff7df;
+  font: 600 var(--text-lg) var(--font-print);
+  outline: 1px solid #fff7df99;
+  outline-offset: -5px;
+}
+[data-layout="desk"] .error {
+  align-self: center;
+  width: min(var(--measure), 90vw);
+  margin: 0 auto;
+  padding: var(--space-10) var(--space-11);
+  gap: var(--space-6);
+}
+
+/* The evening's candle. Its light is the flame's own, so both move with the
+   still life. */
+[data-light="evening"][data-layout="desk"] .view:is([data-mode="daily"], [data-mode="desk"], [data-mode="knackpunkte"]) {
+  &::before { filter: brightness(.91) saturate(.82); }
+  &.opening::after { z-index: 0; }
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: calc(100% - var(--tea) * .906);
+    top: calc(100% - var(--tea) * .204);
+    width: 12px;
+    height: 25px;
+    transform: translate(-50%, -92%) rotate(5deg);
+    transform-origin: 50% 100%;
+    border-radius: 95% 5% 65% 45% / 80% 40% 60% 22%;
+    background: radial-gradient(ellipse 45% 40% at 50% 68%, #fffbd1 60%, transparent), #ffcb60;
+    box-shadow: 0 0 7px 3px #ffbd52, 0 0 27px 14px #ffa9399e, 0 0 60px 30px #ffc25240, 0 0 190px 110px #ffd68052;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-light="evening"][data-layout="desk"] .view:is([data-mode="daily"], [data-mode="desk"], [data-mode="knackpunkte"])::after { animation: flicker 5s ease-in-out infinite; }
+}
+@keyframes flicker {
+  0%, 38%, 64%, 100% { transform: translate(-50%, -92%) rotate(5deg); }
+  46% { transform: translate(-50%, -92%) rotate(1deg) scaleY(1.07); }
+  54% { transform: translate(-50%, -92%) rotate(8deg) scaleY(.95); }
+}

@@ -1,0 +1,840 @@
+/* Daylight on the writing desk. The page and the box have independent
+   widths so the squares can grow until they run out of height. The mat, the
+   bar and the inks are the room's (room.css). */
+.view:is([data-mode="daily"], [data-mode="desk"], [data-mode="knackpunkte"]) {
+  --edge: clamp(14px, 1.65vw, 32px);
+  --gap: clamp(18px, 3vw - 12px, 44px);
+  --box: clamp(348px, 34vw, max(49dvh, 376px));
+  --page-width: min(calc(100vw - 2 * var(--edge) - var(--gap) - var(--box)), calc(100dvh - var(--bar) - 74px));
+  position: relative;
+  isolation: isolate;
+  align-items: center;
+  gap: var(--gap);
+  padding: 0;
+  grid-template-columns: var(--page-width) var(--box);
+  grid-template-rows: 100%;
+}
+.view:is([data-mode="daily"], [data-mode="desk"], [data-mode="knackpunkte"])::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: var(--tea);
+  aspect-ratio: 1280/690;
+  background: url(tea-day.png) right bottom / contain no-repeat;
+  z-index: -1;
+}
+/* The board floats over the receding book. Keep both views on the same
+   stationary mat without letting the study styles reach into the book. */
+[data-layout="desk"] .view.still.leaving { background: none; }
+#view.opening, #view + .held.opening { isolation: auto; }
+.opening .folio, .leaving .folio { z-index: 6; }
+.opening[data-mode="desk"]::before { z-index: 0; }
+.folio .board-host { position: relative; }
+.opening .folio .board-host::before, .leaving .folio .board-host::before {
+  content: "";
+  position: absolute;
+  /* A narrow margin around the rules, inside the row and column labels. */
+  inset: 3.2% -1% -1% 3.2%;
+  pointer-events: none;
+  z-index: -1;
+  border-radius: 3px;
+  background: var(--paper);
+  box-shadow: 0 2px 1px #b89a6499, -4px 8px 10px #45290942, -12px 30px 34px #4529094d;
+  opacity: 0;
+}
+.folio {
+  position: relative;
+  isolation: isolate;
+  margin-bottom: 8px;
+  padding: 6px 10px 0 24px;
+}
+:not(.folio) > .folio-cover { display: none; }
+.folio-cover {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: linear-gradient(90deg, #93764f59, transparent 8%), var(--paper);
+  border-radius: 4px 8px 8px 4px;
+  box-shadow: 0 2px #c9ab72, 0 4px #fff3d4, 0 6px #d4b981, 0 8px #fff3d4,
+    -2px 13px #243e32, -8px 18px 12px #48280b57, -3px 4px 6px #3c260f66;
+}
+.folio-cover::before {
+  position: absolute;
+  content: "";
+  inset: -2px auto -11px -3px;
+  width: 26px;
+  background: url(binding.svg) left center / 21px 94% no-repeat,
+    repeating-linear-gradient(48deg, #ffffff08 0 1px, transparent 1px 3px),
+    linear-gradient(90deg, #162e26, #365945 23%, #1c3e33 82%, #be9855 84%, #1b372d 92%);
+  box-shadow: 4px 1px 8px #4e391c36;
+  border-radius: 5px 0 0 5px;
+}
+.folio footer {
+  /* Match the grid frame inside the labelled board's viewBox. */
+  margin-inline: calc(46 / 952 * 100%) calc(6 / 952 * 100%);
+  height: 50px;
+  display: grid;
+  grid-template-columns: 8.5em minmax(0, 1fr) 8.5em;
+  align-items: center;
+  column-gap: .5em;
+  color: var(--ink-2);
+  font: 500 clamp(16px, 1.45vw, 20px) var(--font-print);
+}
+/* A brush stroke from the left along a rule that never moves. It grows with
+   the filled cells, thin where it started and fuller at its head. A message
+   takes the rule's place; the seal stamps centred where Kandidaten stood. */
+.folio footer .stroke { position: relative; height: .7em; }
+.folio footer .stroke, .folio footer .message { grid-area: 1 / 2; }
+.folio footer .message { text-align: center; }
+.folio footer .message.bad { color: var(--idea-fail); }
+.stroke::before, .stroke::after { content: ""; position: absolute; left: 0; top: 50%; translate: 0 -50%; }
+.stroke::before { right: 0; height: 1px; background: #81755c40; }
+.stroke::after {
+  --h: calc(.2em + .44em * var(--filled, 0));
+  width: calc(var(--filled, 0) * 100%);
+  height: var(--h);
+  background: linear-gradient(90deg, #6b90ab, #2f6287 40%, #214f72);
+  mask: url(brush-head.svg) right center / auto 100% no-repeat,
+    url(brush.svg) left center / calc(100% - .58 * var(--h) + 1px) 100% no-repeat;
+  transition: width .34s cubic-bezier(.22,.7,.32,1), height .34s ease-out;
+}
+.folio footer .reveal, .folio footer .completion-seal { grid-area: 1 / 3; justify-self: center; }
+.folio footer .away { visibility: hidden; }
+.folio footer button {
+  display: flex;
+  align-items: center;
+  gap: .4em;
+  min-height: 44px;
+  padding: 0 .45em;
+  background: none;
+  border: none;
+  color: var(--ink-2);
+  font: 500 1em var(--font);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.folio .history-arrows { display: flex; }
+.folio .history-arrows button {
+  flex: 1;
+  justify-content: center;
+  font-size: 1.15em;
+}
+/* Printed in the margin, they answer a press in ink alone: the ink turns
+   blue and the icon dips at once, then springs back. */
+.folio footer button svg { width: 1.35em; height: 1.35em; fill: none; stroke: currentColor; stroke-width: 1.5; transition: scale .16s cubic-bezier(.3,.6,.4,1.4); }
+.folio footer button:enabled:active { color: var(--accent); }
+.folio footer button:enabled:active svg { scale: .84; transition-duration: 0s; }
+.reveal[aria-pressed=true] { color: var(--accent); text-decoration: underline; text-underline-offset: .28em; }
+.reveal[aria-pressed=true] svg { fill: var(--select); }
+.folio footer button:disabled { opacity: .46; cursor: default; }
+.folio .board .note-centre { letter-spacing: 1.4px; }
+.folio .board { --line-major: 2.4; --line-frame: 2.8; --digit-size: 55px; --note-corner-size: 23px; --refute-line: 3.8; }
+.folio .board .cell { transition: fill .1s; }
+/* In brush mode (D167, D168) the paint sits between the paper and the rules.
+   Keep the cell rectangles opaque for taps and the other selection and check
+   states. The digits' painted twins replace the printed givens and placements. */
+.folio.brushed .board .cell:is(.shade-house, .shade-base, .shade-cover, .shade-force, .shade-assume, .shade-fail) {
+  fill: var(--paper);
+  transition: none;
+}
+.folio .hint-paint { fill: var(--tone); }
+.folio .hint-paint :is(.assume, .fail), .folio .board:not(.tone-count) .hint-paint .house { opacity: .8; }
+.folio .tone-count .hint-paint { fill: #dc7700; }
+.folio .hint-paint .cover { fill: #39798b; opacity: .63; }
+.folio .hint-paint .fail { fill: var(--idea-fail); }
+.folio .board .digit:is(.solved, .lifted) { fill: var(--accent); }
+/* A finished house's digits spring up from their own centres (writing.js). */
+.folio .board :is(.contents .digit, .digit-paint rect) { transform-box: fill-box; transform-origin: center; }
+.folio.brushed .board .contents .digit { visibility: hidden; }
+.folio .digit-paint .fail { fill: var(--idea-fail); }
+.folio .board.has-links .digit-paint > g:not(:has(.fail)) { filter: url(#desk-halo); }
+.folio.brushed .board :is(.contradiction rect, .links .stroke, .latest-disc) { display: none; }
+.folio .board .cell.shade-clash { fill: #f7e4da; }
+/* The plain shades, mixed from the idea's own tone so they stand out on the
+   desk's cream paper; the words' names carry the same mix. */
+.folio .board .cell:is(.shade-house, .shade-base, .shade-force) { fill: color-mix(in srgb, var(--tone) 17%, var(--paper)); }
+.kakejiku .words :is(.ref-house, .ref-base, .ref-force) { background: color-mix(in srgb, var(--tone) 17%, var(--paper)); }
+/* A placed or next cell is named as the answer names its places: a tint in a
+   fine rule, never a filled pill (D173). */
+.kakejiku .words :is(.ref-place, .ref-next) {
+  padding-inline: .08em;
+  border-radius: var(--radius-xs);
+  background: color-mix(in srgb, var(--tone) 17%, var(--paper));
+  box-shadow: inset 0 0 0 var(--stroke-fine) var(--tone);
+  color: inherit;
+}
+.folio .board .wrong-mark { stroke-width: 4; }
+/* Prüfen's own mark is the red pencil's: a waxy loop in the pencil's red,
+   apart from a duplicate's underline. */
+.folio .board .ring { stroke: #bf3b2f; stroke-width: 3.4; opacity: .9; }
+.folio .board :is(.notes, .cand) .ring { stroke-width: 2.2; }
+.folio .board .selection rect { rx: 5px; }
+.folio .board .selection:has(rect + rect) { --select-line: 2.5; }
+.folio .board .blocker { fill: none; stroke: var(--tone); stroke-width: 3; pointer-events: none; }
+.folio .board .cand.mark-remove .digit-small { fill: var(--pencil); font-weight: var(--weight-regular); }
+/* A rising slash follows the stems of 2, 4, 7 and 9. Cross those stems
+   instead, with enough stroke beyond the digit to survive tablet sizes. */
+.folio .board .cand .slash, .folio .notes .pencil-line {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scaleX(-1);
+}
+.folio .board .cand .slash {
+  transform: scale(-1.27, 1.27);
+  stroke-width: 1.65;
+}
+.folio .board .mark-remove .slash { stroke-width: 2; }
+.folio .notes .pencil-line { stroke: #686452; stroke-width: 1.8; }
+.folio .notes .pencil-line.ink { stroke: var(--accent); }
+.folio .board .mark-place .badge, .folio .board .mark-next .badge {
+  stroke: var(--tone); stroke-width: 2.5; fill: none;
+}
+.folio .board .mark-place .digit-small, .folio .board .mark-next .digit-small { fill: var(--tone); }
+.folio .board .mark-remove .badge { display: none; }
+.folio .board .number circle { fill: var(--tone); }
+.folio .board .number text {
+  dominant-baseline: alphabetic;
+  transform: translateY(.5cap);
+  text-rendering: geometricPrecision;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A laptop's short window gives the tea's room to the box, and keeps the words
+   to the size its width holds. */
+@media (max-height: 700px) {
+  .writing .suzuri { height: calc(100dvh - var(--bar) - 88px); }
+  .suzuri .kakejiku .words:has(.answer .case-row) { font-size: 18px; }
+  .folio footer .message { font-size: 15px; line-height: 1.15; }
+}
+.writing { align-self: start; padding-top: clamp(24px, 3.6dvh, 40px); }
+.suzuri {
+  height: calc(69dvh - 34px);
+  position: relative;
+  display: grid;
+  grid-template-rows: 19% 1fr;
+  isolation: isolate;
+  border: 8px solid #8a5635;
+  outline: 2px solid #56301e;
+  border-radius: 9px;
+  box-shadow: -2px 9px #55301d, -8px 15px 13px #47200461, 0 3px 4px #432b1175;
+  font-size: clamp(16px, min(1.4vw, 2.2dvh), 21px);
+}
+/* Its lining of washi with kozo fibres, the edges a shade older than the
+   middle, square inside the frame for the same reason as the book's pages. */
+.suzuri::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: var(--fibres), radial-gradient(130% 95% at 50% 45%, transparent 62%, #e9d6ae66), var(--paper);
+  box-shadow: inset 0 0 0 2px var(--groove, #653d27), inset 3px 4px 7px #64391533;
+}
+.suzuri::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 8px;
+  border: 1px solid #c7935d;
+  pointer-events: none;
+}
+.suzuri button { border: 0; padding: 0; background: none; cursor: pointer; touch-action: manipulation; }
+.suzuri button:disabled { cursor: default; }
+.suzuri header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin: 0 5%;
+}
+/* A faint karakami of waves lies under the title plate and dissolves into the
+   washi below it. */
+.suzuri header::before {
+  content: "";
+  position: absolute;
+  inset: 0 -5.56% -1.6em;
+  z-index: -1;
+  background: url(seigaiha.svg) 0 0 / 40px auto;
+  mix-blend-mode: multiply;
+  opacity: .7;
+  mask: linear-gradient(#000 50%, transparent);
+}
+/* The plate is a pasted slip (seals.titlePlate, drawn behind its contents);
+   the crest's paper centre takes the slip's paper. */
+.suzuri .plate {
+  --paper: #fffbf0;
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: .45em;
+  padding: .45em .7em .5em .6em;
+}
+.plate > svg { position: absolute; inset: 0; z-index: -1; overflow: visible; }
+.plate .title-key { position: absolute; inset: 0; border-radius: 2px; }
+.suzuri h1 {
+  flex: 1;
+  text-align: center;
+  margin: 0;
+  font: 600 1.3em/1.18 var(--font-print);
+  letter-spacing: .02em;
+  color: #2c2720;
+  text-wrap: balance;
+}
+.suzuri .difficulty {
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 2.75em;
+  aspect-ratio: 1;
+  color: var(--ink-2);
+  font: 600 1.15em var(--font-print);
+}
+.folio .completion-seal { width: 46px; height: 46px; }
+.suzuri .difficulty svg, .folio .completion-seal svg { display: block; width: 100%; height: 100%; }
+/* The tiles, then a tray lined in plain paper: the pens, and under them the
+   eraser between the places kept for checking and the hint. */
+.implements {
+  display: grid;
+  padding: 2% 5% 4%;
+  grid-template-rows: 51% 1fr;
+  row-gap: .55em;
+}
+.tray {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  margin: 0 -1.2%;
+  border-radius: 7px;
+  background: var(--grain), linear-gradient(#f0e4c8, #ebdcbc);
+  box-shadow: inset 0 2px 5px #6b4a1e45, inset 0 0 0 1px #d2bc8e, 0 1px #fffbf0;
+}
+.instruments { display: flex; align-items: center; justify-content: space-around; }
+.instruments { color: #606052; }
+.instruments button { min-height: 42px; }
+.instruments .brush, .pencil { width: 50%; display: grid; grid-template-rows: 42px 42px; }
+.instruments .cedar { grid-area: 1/1/3/2; display: grid; grid-template-rows: 42px 42px; }
+.positions { grid-area: 2/1/3/2; display: flex; justify-content: center; z-index: 1; }
+.positions button { min-width: 42%; }
+.instruments span { align-self: center; }
+.instruments [aria-pressed=true] span { color: var(--ink); font-weight: 600; text-decoration: underline 2px var(--accent); text-underline-offset: .36em; }
+.cedar[aria-pressed=true] span { visibility: hidden; }
+.instruments i, .aids i {
+  display: block;
+  position: relative;
+  align-self: end;
+  justify-self: center;
+  margin-bottom: 10px;
+  filter: drop-shadow(-1px 3px 1px #58381855);
+  transition: transform .16s, filter .16s;
+}
+.instruments [aria-pressed=true] i { transform: translateY(-4px) rotate(-4deg); filter: drop-shadow(-4px 7px 3px #55341759); }
+.brush i {
+  width: 64%;
+  margin-left: 17%;
+  height: .7em;
+  border-radius: 0 5px 5px 0;
+  background: linear-gradient(90deg, #372822 8%, transparent 8% 10%, #a88448 10% 12%, transparent 12% 73%, #b19150 73% 75%, transparent 75%),
+    linear-gradient(#ac803c, #fff0b0 25%, #e4c478 50%, #be9148);
+}
+.brush i::before, .cedar i::before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: -10%;
+  width: 28%;
+  height: 120%;
+  background: linear-gradient(100deg, #132235 45%, #474035 74%, #eee1c1 77%);
+  clip-path: polygon(0 72%, 12% 60%, 30% 33%, 45% 16%, 60% 6%, 75% 4%, 100% 10%,
+    100% 90%, 77% 96%, 60% 94%, 38% 82%, 20% 74%);
+}
+.cedar i {
+  margin-left: 14%;
+  width: 68%;
+  height: .74em;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(#c88f56 10%, #efc187 10% 35%, #d89c61 35% 74%, #a96d41 74%);
+}
+.cedar i::before {
+  width: 19%; height: 100%; top: 0;
+  background: linear-gradient(90deg, #303843 31%, #ebcd99 32%, #f8deae);
+  clip-path: polygon(0 50%,100% 0,100% 100%);
+}
+.keypad { display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); gap: .62em; }
+.suzuri .paper-key {
+  border-radius: 5px;
+  background: linear-gradient(154deg, #fff5d9, #f3e2be);
+  box-shadow: inset 0 1px #fffbea, 0 2px #c5a774, -1px 4px 5px #6b481d38;
+}
+.keypad .paper-key { position: relative; isolation: isolate; display: grid; place-items: center; font-size: 1.88em; line-height: 1; }
+.keypad .digit-seal {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  z-index: -1;
+  height: 96%;
+  width: 100%;
+  fill: var(--blossom);
+  opacity: .115;
+  pointer-events: none;
+}
+.keypad .paper-key:not(.complete) .digit-seal { display: none; }
+.paper-key:disabled span, .aids :disabled { opacity: .46; }
+.keypad.resting .paper-key span { opacity: .78; }
+.keypad:not([data-tool=place]) span { font-size: .79em; color: var(--pencil); }
+.keypad[data-tool=corner] span { justify-self: start; align-self: start; margin: .25em .48em; }
+/* A held key compresses briefly. A key whose mark stays sits sunk in the box,
+   its digit in the tool's own colour: ink for the brush, graphite for notes. */
+.suzuri .paper-key[aria-pressed=true] {
+  background: linear-gradient(160deg, #eadbb9, #e3d1a9);
+  box-shadow: inset 0 2px 4px #6b4a1e4d, inset 0 0 0 1px #c9b083, 0 1px #fffbf0;
+}
+.keypad .paper-key[aria-pressed=true] span { color: var(--accent); font-weight: 700; }
+.keypad:not([data-tool=place]) .paper-key[aria-pressed=true] span { color: #2f3640; }
+.keypad .paper-key.crossed[aria-pressed=true] {
+  background: linear-gradient(160deg, #e6ded0, #ddd4c4);
+  box-shadow: inset 0 2px 4px #4a443a40, inset 0 0 0 1px #c3b9a6, 0 1px #fffbf0;
+}
+.keypad .paper-key.crossed[aria-pressed=true] span { color: #6a6a62; font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) {
+  .keypad .paper-key { transition: transform .12s ease-out; }
+  .keypad .paper-key:enabled:active { transform: translateY(2px) scale(.98); transition: none; }
+}
+.suzuri .paper-key:enabled:active {
+  box-shadow: inset 0 3px 6px #4e331740;
+}
+.crossed span { position: relative; }
+.crossed span::after {
+  content: ""; position: absolute; top: 45%; left: -40%; width: 180%; height: 2px;
+  background: #484747; transform: rotate(-48deg); border-radius: 50%;
+}
+.aids { display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; }
+.aids button { display: grid; grid-template-rows: 2.3em auto; justify-items: center; align-items: center; gap: .65em; font-size: .9em; color: #3b332a; }
+.aids i { width: 4.8em; height: 2em; display: grid; place-items: center; align-self: center; margin: 0; filter: none; }
+.aids .eraser i::before {
+  content: "";
+  position: absolute;
+  width: 100%;
+  aspect-ratio: 70 / 52;
+  background: url(eraser.svg) center / contain no-repeat;
+  filter: drop-shadow(-1px 3px 2px #46280d52);
+}
+/* A short red correction pencil, its lead red. */
+.aids .check i {
+  width: 4.4em;
+  height: .7em;
+  margin-left: .7em;
+  border-radius: 0 2px 2px 0;
+  rotate: -9deg;
+  background: linear-gradient(#8f2219 12%, #d04a3b 12% 38%, #b5352a 38% 76%, #85221b 76%);
+  filter: drop-shadow(-1px 3px 1px #58381850);
+}
+/* The red pencil taken up: lifted like the pens, its name in its own ink. */
+.aids .check[aria-pressed=true] { color: var(--idea-fail); font-weight: 600; text-decoration: underline 2px var(--idea-fail); text-underline-offset: .36em; }
+.aids .check[aria-pressed=true] i { transform: translateY(-4px) rotate(-4deg); filter: drop-shadow(-4px 7px 3px #55341759); }
+.aids .check i::before, .aids .check i::after { content: ""; position: absolute; top: 0; height: 100%; }
+.aids .check i::before {
+  right: 100%;
+  width: 21%;
+  background: linear-gradient(90deg, #b8231b 32%, #ebcd99 33%, #f8deae);
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
+}
+.aids .check i::after { right: 0; width: 7%; background: linear-gradient(#e9c46a, #b88a2c); }
+/* A hanging scroll rolled on its rod, tied with a cord. */
+.aids .hint i {
+  width: 3.9em;
+  height: 1.08em;
+  border-radius: 3px;
+  rotate: -4deg;
+  background: linear-gradient(90deg, transparent 57%, #6e5236 57% 62%, transparent 62%),
+    linear-gradient(#c9ae80, #fffaea 28%, #f2e3c2 62%, #c2a370);
+  filter: drop-shadow(-1px 3px 1.5px #58381850);
+}
+.aids .hint i::before, .aids .hint i::after {
+  content: "";
+  position: absolute;
+  top: -16%;
+  width: 9%;
+  height: 132%;
+  border-radius: 2px;
+  background: linear-gradient(#3a2a1f, #86603a 38%, #3a2a1f);
+}
+.aids .hint i::before { left: -7%; }
+.aids .hint i::after { right: -7%; }
+.aids button:enabled:active i { translate: 0 2px; }
+.implements > .keypad { grid-area: 1 / 1; }
+.implements > .tray { grid-area: 2 / 1; }
+.suzuri > header { grid-area: 1 / 1; }
+.suzuri > .implements { grid-area: 2 / 1; }
+/* How far a line of the scroll's new words is brushed on (desk.js). */
+@property --written { syntax: "<number>"; inherits: false; initial-value: 1; }
+/* The hint's hanging scroll (D164), unrolled from the top of the box over the
+   title slip, the tiles and the tray, as wide as the tray: a dark rod, the
+   paper on grey silk with its two hanging strips and bands in the idea's
+   colour, and the roller at the foot. */
+.kakejiku {
+  grid-area: 1 / 1 / 3 / 2;
+  z-index: 2;
+  contain: size; /* the box sizes the scroll; its words fit to it */
+  margin: 12px 3.9% 4%;
+  display: grid;
+  grid-template-rows: 8px minmax(0, 1fr) 28px;
+  filter: drop-shadow(-2px 7px 6px #4720044d) drop-shadow(0 1px 1px #43281055);
+}
+.kakejiku[hidden] { display: none; }
+.kakejiku.tone-none { --tone: #8d7b59; }
+.kakejiku .rod {
+  margin: 0 -3px;
+  border-radius: 2px;
+  background: linear-gradient(#6b5039, #3a2a1f 55%, #2a1e16);
+  box-shadow: inset 0 1px #ffffff2e;
+}
+/* The silk runs on under the roller, so nothing beneath shows between them.
+   The mount is the window it unrolls in (desk.js sway). */
+.kakejiku .mount { min-height: 0; display: grid; margin-bottom: -14px; overflow: clip; }
+.kakejiku .silk {
+  position: relative;
+  min-height: 0;
+  display: grid;
+  padding: 22px 10px 23px;
+  background: repeating-linear-gradient(45deg, #ffffff1c 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(-45deg, #5a46280d 0 1px, transparent 1px 3px),
+    linear-gradient(90deg, #b6b1a0, #c8c4b4 14% 86%, #b6b1a0);
+}
+.kakejiku .silk::before, .kakejiku .silk::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  height: 22px;
+  width: 7px;
+  background: linear-gradient(90deg, #0000001a, transparent 40%), var(--tone);
+  box-shadow: 0 1px 1px #3b2a1a40;
+}
+.kakejiku .silk::before { left: 34%; }
+.kakejiku .silk::after { right: 34%; }
+.kakejiku .honshi {
+  position: relative;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0;
+  padding: 0 .97em .75em;
+  border-block: 5px solid var(--tone);
+  background: var(--fibres), #fffbf0;
+  box-shadow: 0 0 0 1px #a8966f, 0 1px 3px #5a462833;
+}
+.kakejiku .honshi:focus { outline: none; }
+.kakejiku .head { display: grid; justify-items: center; padding-top: 1.28em; }
+.kakejiku .for-cell {
+  position: absolute;
+  top: .38em;
+  right: .75em;
+  margin: 0;
+  color: var(--ink-2);
+  font: 500 var(--text-sm)/1 var(--font);
+  pointer-events: none;
+}
+.kakejiku .for-cell[hidden] { display: none; }
+.kakejiku .idea {
+  display: block;
+  margin: 0;
+  color: var(--tone);
+  font: 800 clamp(23px, 2.14vw, 31px)/1.23 var(--font-print);
+  text-align: center;
+  text-wrap: balance;
+  letter-spacing: -.02em;
+}
+.kakejiku .head i {
+  width: 7.7em;
+  height: 11px;
+  margin-top: .7em;
+  background: var(--tone);
+  clip-path: polygon(0 50%, 46% 41%, 50% 3%, 54% 41%, 100% 50%, 54% 59%, 50% 97%, 46% 59%);
+}
+.kakejiku .words {
+  min-height: 0;
+  overflow: hidden;
+  padding: 1.15em .12em .3em;
+  font: 400 clamp(20px, 1.9vw, 27px)/1.37 var(--font);
+  color: var(--ink);
+}
+.kakejiku .words .ref { display: inline-block; line-height: 1.1; padding-inline: .08em; white-space: nowrap; }
+.kakejiku .step { gap: .55em; padding: 0; background: none; border: 0; border-radius: 0; }
+.kakejiku .saying { margin: 0; text-wrap: pretty; }
+/* The answer (D170): a case per row, numbered as on the board. */
+/* Rows sit closer together and nearer the title, so a long answer keeps its
+   size on a short scroll. */
+.kakejiku .words:has(.answer .case-row) { padding-top: .6em; font-size: clamp(18px, 1.66vw, 25px); }
+.kakejiku .answer:has(.case-row) { gap: .25em; }
+/* Keep long proofs together, including four finger-sized rows on the
+   shortest scroll. Borrow space from the mounting around the text. */
+.honshi:has(.answer .case-row:nth-child(n+3)) .head { padding-top: .65em; }
+.honshi:has(.answer .case-row:nth-child(n+3)) .head i { margin-top: .35em; }
+.kakejiku .words:has(.answer .case-row:nth-child(n+3)) { padding-block: .25em 0; }
+.kakejiku .answer:has(.case-row:nth-child(n+3)) { gap: 0; line-height: 1.2; }
+.kakejiku .answer:has(.case-row:nth-child(n+3)) .case-row { line-height: 1.2; }
+/* One size for every line of an answer and a walk (D173): the fit shrinks
+   them together, never below 17 px. */
+.kakejiku .case-row {
+  display: block; width: 100%; min-height: 44px; text-align: left;
+  font: inherit; line-height: 1.3; text-wrap: pretty; color: inherit;
+}
+.kakejiku .case-row[aria-pressed=true] {
+  background: color-mix(in srgb, var(--tone) 10%, transparent);
+  box-shadow: -3px 0 var(--tone);
+}
+.kakejiku .case-row.numbered { padding-left: 1.55em; text-indent: -1.55em; }
+/* Unnumbered threads hang under the trunk their lead line names. */
+.kakejiku .answer > .saying:first-child ~ .case-row:not(.numbered) { padding-left: 1.55em; }
+.kakejiku .case-row :is(.case-n, .ref) { text-indent: 0; }
+/* Trim the digit's own line box before centring it inside either scroll's disc. */
+.case-n > span { text-box: trim-both cap alphabetic; text-rendering: geometricPrecision; }
+.kakejiku .case-n {
+  display: inline-grid; place-items: center; width: 1.25em; height: 1.25em; margin-right: .3em;
+  border-radius: 50%; background: var(--tone); color: var(--paper);
+  font: 600 .72em/1 var(--font); font-variant-numeric: tabular-nums; vertical-align: .12em;
+}
+.kakejiku :is(.case-row, .case-key) :is(.case-fact, .case-status) { font-size: inherit; font-weight: inherit; }
+.kakejiku .searching { color: var(--ink-2); }
+.kakejiku .foot { display: grid; gap: .45em; grid-template-columns: minmax(0, 1fr); }
+.kakejiku .scroll-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .25em 1.2em;
+}
+.kakejiku .scroll-alt {
+  min-height: 34px;
+  padding: 2px 4px;
+  font: 500 .86em var(--font);
+  color: var(--ink-2);
+  text-decoration: underline 1px color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: .25em;
+}
+.kakejiku .scroll-alt:active { color: var(--tone); }
+.kakejiku .act {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-height: 48px;
+  padding: 7px 13px;
+  color: var(--tone);
+  font: 600 1em/1.15 var(--font);
+  text-wrap: balance;
+}
+.kakejiku .act svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.kakejiku .act.apply { color: var(--paper); }
+.kakejiku .act:active { transform: translateY(1px); }
+.kakejiku .follow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 3px 12px;
+  height: 44px;
+  border-top: 1px solid #aa916558;
+  font: 500 1.01em var(--font);
+  color: var(--tone);
+}
+.kakejiku .follow::after {
+  content: "";
+  width: .5em;
+  height: .5em;
+  border: solid currentColor;
+  border-width: 1.6px 1.6px 0 0;
+  transform: rotate(45deg);
+}
+.kakejiku .foot .pages { margin: 0; gap: 0; }
+/* A walk's stepper sits in the foot, in one place on every step. */
+.kakejiku .foot .stepper {
+  justify-content: space-between; flex-wrap: nowrap; height: 44px; margin: 0; padding-inline: 3px 12px;
+  border-top: 1px solid #aa916558; font: 500 1.01em var(--font);
+}
+.kakejiku .foot .stepper button { min-height: 0; height: 100%; padding: 0; font: inherit; }
+.kakejiku .foot .pages .count { min-width: 0; font-size: .88em; }
+.kakejiku .pages .button, .kakejiku .stepper button, .kakejiku .walk-only .link {
+  min-width: 44px;
+  min-height: 44px;
+  text-decoration: none;
+  color: var(--tone);
+}
+.kakejiku button:disabled { opacity: .45; }
+.kakejiku .words button:focus-visible { outline-offset: -2px; }
+/* The roller's invisible margins take the whole hit area to 44px. */
+.kakejiku .jiku { margin: -8px -12px; padding: 8px 11px; position: relative; }
+.kakejiku .jiku:focus-visible { outline: 2px solid #51311c; outline-offset: -2px; }
+.jiku span {
+  display: grid;
+  place-items: center;
+  position: relative;
+  height: 26px;
+  border-radius: 7px;
+  background: linear-gradient(#b29970, #ebd6ae 16%, #faedd0 31%, #ebdab6 59%, #c2a678 88%, #886b45);
+  box-shadow: 0 1px 1px #684723;
+}
+.jiku span::before, .jiku span::after {
+  content: "";
+  position: absolute;
+  width: 11px;
+  height: 30px;
+  border-radius: 3px;
+  background: linear-gradient(#2a1e16, #7b5734 40%, #2a1e16);
+}
+.jiku span::before { left: -11px; }
+.jiku span::after { right: -11px; }
+.jiku i {
+  display: grid;
+  place-content: center;
+  width: 56px;
+  height: 28px;
+  margin-top: -1px;
+  --brass: linear-gradient(#825223, #ffe4a3 22%, #d5aa64 60%, #77451c);
+  background: var(--brass) left 4px top / 1.5px 100% no-repeat, var(--brass) right 4px top / 1.5px 100% no-repeat,
+    var(--brass) left 7px top / 1px 100% no-repeat, var(--brass) right 7px top / 1px 100% no-repeat,
+    linear-gradient(#392317, #765334 18%, #916c4a 32%, #68442b 58%, #402617 89%, #291911);
+}
+.jiku i::before, .jiku i::after {
+  content: "";
+  width: 20px;
+  height: 10px;
+  background: #ffedbf;
+  clip-path: polygon(0 100%, 50% 0, 100% 100%, 50% 43%);
+}
+.jiku i::after { margin-top: -4px; }
+.kakejiku .words:has(.cases) { padding-block: .4em 0; }
+.kakejiku .cases { margin: 0; }
+.kakejiku .case { gap: .25em; padding: 0; border-color: #bfae8a80; }
+.kakejiku .case-head { flex-wrap: wrap; gap: .1em .55em; }
+.kakejiku .case-label { min-width: 0; color: var(--tone); font-size: .78em; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.kakejiku .case-status, .kakejiku .case-head .link { font-size: .85em; }
+/* A walked case reads like the rest of the scroll: no rules around its
+   sentence, the words' own size, weight and spacing. */
+.kakejiku .words:has(.case.open) { padding-block: 1.15em .3em; }
+.kakejiku .case.open { gap: .55em; border: 0; }
+.kakejiku .case.open .case-line { font-size: 1em; font-weight: 400; line-height: 1.37; }
+.kakejiku .stepper { flex-wrap: wrap; gap: 0 .5em; margin: 0; font-size: .82em; }
+.kakejiku .stepper button { padding: 0 .2em; font-size: max(15px, 1em); }
+.kakejiku .stepper .count { min-width: 0; font-size: max(13px, .85em); }
+.kakejiku .case-key {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: .1em .55em;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+/* One line per key: the fact holds together, a long status wraps in its
+   place and the chevron keeps to the right. */
+.kakejiku .case-key .case-fact { flex: none; }
+.kakejiku .case-key .case-status { min-width: 0; }
+.kakejiku .case-key::after { content: "›"; flex: none; margin-left: auto; color: var(--tone); font-size: 1.3em; line-height: 1; }
+.kakejiku .walk-only { padding: 0; border: 0; }
+.kakejiku .walk-only .link { justify-self: start; font-size: .85em; }
+/* The finished page (tablet goal 6): the solve and its date first, over a
+   faint blossom, then the next puzzle as a quieter key. */
+.implements .finish {
+  grid-row: 1 / 3;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: .9em;
+  padding: 0 4%;
+}
+.finish .solved {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  gap: .3em;
+  padding: 2.6em 0 2.4em;
+  margin-bottom: .6em;
+}
+.finish .solved .digit-seal {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 10.5em;
+  height: 10.5em;
+  z-index: -1;
+  fill: var(--blossom);
+  opacity: .12;
+}
+.finish h2 { margin: 0; font: 600 2.2em/1.1 var(--font-print); letter-spacing: .03em; color: var(--ink); }
+.finish .dated { margin: 0; color: var(--ink-3); font: 500 1em var(--font-print); }
+.finish a { color: inherit; text-decoration: none; touch-action: manipulation; }
+.finish .next {
+  width: 94%;
+  display: grid;
+  gap: .65em;
+}
+.finish .next small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .75em;
+  color: var(--ink-2);
+  font: 500 .9em var(--font);
+}
+.finish .next small::before, .finish .next small::after {
+  content: "";
+  width: 2em;
+  height: 1px;
+  background: #98734370;
+}
+.finish .paper-key {
+  padding: .65em .75em;
+  font: 600 1.1em/1.2 var(--font-print);
+  text-align: center;
+  text-wrap: balance;
+}
+.finish .next .paper-key {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 3.2em) minmax(min-content, 1fr);
+  column-gap: .7em;
+}
+.finish .next .face { width: 100%; }
+.finish .face-paper { fill: transparent; }
+.finish .next:active .paper-key, .finish .next.paper-key:active { transform: translateY(2px) scale(.99); box-shadow: inset 0 3px 6px #4e331740; }
+.finish .more { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 1.6em; }
+.finish .level {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--accent);
+  font-size: .92em;
+  text-decoration: underline 1px #285d8466;
+  text-underline-offset: .3em;
+}
+/* The finish arrives after the instruments are put down (desk.js settle): the
+   seal stamps the page, the blossom opens behind the date, the next puzzle
+   comes last. */
+@media (prefers-reduced-motion: no-preference) {
+  .folio .completion-seal.stamping svg { animation: stamp .5s cubic-bezier(.3,.7,.35,1) .08s backwards; }
+  .finish.arriving > * { animation: arrive .55s cubic-bezier(.2,.7,.2,1) backwards; }
+  .finish.arriving .solved .digit-seal { animation: bloom 1.1s cubic-bezier(.2,.7,.2,1) .15s backwards; }
+  .finish.arriving .dated { animation: arrive .5s ease-out .35s backwards; }
+  .finish.arriving > .next { animation-delay: 1s; }
+  .finish.arriving > .more { animation-delay: 1.15s; }
+}
+@keyframes stamp {
+  0% { opacity: 0; transform: scale(1.8) rotate(-16deg); }
+  55% { opacity: 1; transform: scale(.92) rotate(2deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+/* During the delay an invisible Next must not accept a tap. */
+@keyframes arrive { from { visibility: hidden; opacity: 0; translate: 0 8px; } to { visibility: visible; } }
+@keyframes bloom { from { opacity: 0; transform: scale(.6) rotate(-30deg); } }
+.kakejiku .restart {
+  grid-template-rows: repeat(4, auto);
+  align-content: center;
+  padding: 0 8%;
+  gap: .85em;
+  text-align: center;
+  line-height: 1.4;
+}
+.restart h2 { font: 600 1.4em var(--font-print); }
+.restart button { min-height: 48px; }
+.restart .cancel { color: var(--accent); }

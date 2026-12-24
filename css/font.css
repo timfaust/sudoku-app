@@ -1,0 +1,21 @@
+/* The app's typeface: Atkinson Hyperlegible Next (SIL Open Font License 1.1,
+   fonts/OFL.txt), made for legibility, so 1, 7, 6, 8 and 9 never blur, also as
+   small pencil marks. One variable file, weights 200 to 800. */
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("../fonts/AtkinsonHyperlegibleNext.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+:root { --font: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+/* The writing desk's printed words: Shippori Mincho (SIL Open Font License
+   1.1, fonts/ShipporiMincho-OFL.txt), a Mincho whose Latin letters share the
+   brush-shaped serifs of Japanese print. Subset to Latin-1 and punctuation.
+   The name and the page use 500 and 600, the level crests' numerals 800. Its
+   ellipsis is a Japanese one, three dots at half height, so the fallback's
+   stands in. */
+@font-face { font-family: "Shippori Mincho"; src: url("../fonts/ShipporiMincho-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; unicode-range: U+0-2025, U+2027-FFFF; }
+@font-face { font-family: "Shippori Mincho"; src: url("../fonts/ShipporiMincho-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; unicode-range: U+0-2025, U+2027-FFFF; }
+@font-face { font-family: "Shippori Mincho"; src: url("../fonts/ShipporiMincho-ExtraBold.woff2") format("woff2"); font-weight: 800; font-display: swap; unicode-range: U+0-2025, U+2027-FFFF; }
+:root { --font-print: "Shippori Mincho", Georgia, "Noto Serif", serif; }

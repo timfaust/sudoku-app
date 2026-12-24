@@ -1,0 +1,84 @@
+/* Knackpunkte: the writing desk at dusk with an indigo writing box. The layout,
+   the book and the box are the desk's (desk.css), the proof is Analyse's
+   (study.css), the evening the room's (room.css). */
+:root:not([data-layout="desk"]) .modes [data-mode="knackpunkte"] { display: none; }
+
+.view[data-mode="knackpunkte"] {
+  --seal-ink: #504b78;
+  & .folio footer { grid-template-columns: 5.5em minmax(0, 1fr) 5.5em; }
+  & .folio footer .message { line-height: 1.15; }
+  & .folio footer button { grid-column: 3; justify-self: end; font-family: var(--font-print); }
+  & .folio .board .ring { stroke: var(--seal-ink); }
+  & .answer-strike { fill: none; stroke: var(--accent); stroke-width: 4.5; stroke-linecap: round; }
+  & .board .draft { opacity: .82; }
+  & .targetInk.tone-focus { --tone: var(--accent); }
+  & .targetInk.tone-focus > g { opacity: .68; }
+  & .targetInk.tone-focus > g.active { opacity: 1; }
+  & .targetInk.tone-focus > g.active path { stroke: var(--tone); stroke-width: 2.3; stroke-linejoin: round; }
+
+  & .suzuri {
+    border-color: #344757; outline-color: #152836;
+    --groove: #243340;
+    box-shadow: -2px 9px #162633, -8px 15px 13px #131c2a70;
+  }
+  & .suzuri::before { border-color: #c3a36a; }
+  & .suzuri:has(> .explanation) > header { display: none; }
+
+  /* The rank on one printed line, its progress the desk's own stroke. */
+  & .plate { display: grid; grid-template-columns: 46% 54%; gap: 0; height: 86px; padding: 0 16px; }
+  & .rank-name { display: flex; align-items: center; justify-content: center; gap: 12px; }
+  & .rank-name h1 { flex: none; }
+  & .rank-caption {
+    position: relative; display: grid; place-items: center; align-content: center; height: 60px;
+    color: #322b23; font: 500 1em/1.15 var(--font-print); text-align: center;
+    border-left: 1px solid color-mix(in srgb, var(--rank-ink, #888) 45%, transparent);
+  }
+  & .rank-score { line-height: 1; }
+  & .rank-score strong { margin-right: .3em; font-size: 1.6em; font-weight: 600; font-variant-numeric: lining-nums tabular-nums; }
+  & .stroke { position: relative; width: 72%; height: .6em; margin-top: 6px; font-size: 12px; }
+  & .stroke[hidden] { display: none; }
+  & .stroke::after { background: var(--rank-ink); }
+  & .distance { font: .86em/1.15 var(--font); color: var(--ink-2); }
+
+  /* Two pens, each with two positions, over the one answer. */
+  & .instruments .brush { width: 100%; grid-area: 1 / 1 / 3 / 2; }
+  & .instruments .brush[aria-pressed="true"] span { visibility: hidden; }
+  & .instruments .positions button { padding-inline: .26em; font-size: .95em; }
+  & .keypad[data-tool="place"] .paper-key.crossed[aria-pressed="true"] span { color: var(--accent); }
+  & .keypad[data-tool="place"] .crossed span::after { background: currentColor; }
+  & .main {
+    position: relative; isolation: isolate; align-self: center; justify-self: center; flex: none;
+    width: 282px; max-width: 94%; height: 66px;
+    --tone: #284b65; color: var(--paper); font: 600 1.15em var(--font-print);
+  }
+  & .tray > .main { width: 222px; height: 60px; }
+  & .main span { display: block; text-box: trim-both cap alphabetic; }
+  & .main svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+  & .main:disabled { --tone: #92856d; color: #746950; }
+  & .main:enabled:active { translate: 0 2px; }
+
+  /* A slip of words: the rules, a result, a question. */
+  & .suzuri > .slip { grid-area: 2 / 1; display: flex; flex-direction: column; min-height: 0; padding: 0 16px 18px; text-align: center; }
+  & .reading { flex: 1; min-height: 0; overflow: auto; display: grid; align-content: center; justify-items: center; gap: .6em; padding: 8px; line-height: 1.4; }
+  & .reading > * { margin: 0; }
+  & .reading p { color: var(--ink-2); text-wrap: pretty; }
+  & .reading h2 { font: 600 1.35em/1.2 var(--font-print); text-wrap: balance; }
+  & .slip .row { display: flex; justify-content: center; min-height: 48px; margin-bottom: 10px; }
+  & .slip .row button { min-height: 48px; padding: 0 12px; color: var(--accent); }
+  & .impression svg { display: block; width: 116px; height: 116px; }
+  & .loss svg { color: var(--seal-ink); fill: currentColor; mask: var(--ink-wash) center / 160px 48px repeat; }
+  & .reading .earned { color: #396444; font: 500 1em var(--font-print); }
+  & .earned strong { font-size: 1.6em; font-weight: 600; }
+  & .reading .earned.lost { color: var(--seal-ink); }
+
+  /* The proof fills the box as it fills Analyse's scroll. */
+  & .suzuri > .explanation { grid-area: 1 / 1 / 3 / 2; display: flex; min-height: 0; padding: 0 6px 6px; }
+  & .explanation > .view[data-mode="analyse"] { display: flex; flex: 1; align-items: stretch; min-width: 0; padding: 0; gap: 0; background: none; --inside: 21px; }
+  & .explanation .answer { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; padding: 0; border: 0; }
+  & .explanation .study-copy { padding-top: 26px; }
+  & .explanation .study-foot { min-height: 60px; border-top: 1px solid #aa915c77; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .view[data-mode="knackpunkte"] .fresh { animation: draft .18s ease-out; }
+}
+@keyframes draft { from { opacity: .2; } }

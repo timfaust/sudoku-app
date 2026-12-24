@@ -1,0 +1,12 @@
+<!-- Seigaiha waves as a karakami print, drawn white where the paper shows through:
+     the desk lays it on the washi with multiply, so only the warm lines remain. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="52" height="26" viewBox="0 0 52 26">
+<g fill="#fff" stroke="#e6d5ae" stroke-width="1.1">
+<circle cx="26" cy="-13" r="26"/><circle cx="26" cy="-13" r="20.28" fill="none"/><circle cx="26" cy="-13" r="14.56" fill="none"/><circle cx="26" cy="-13" r="8.84" fill="none"/>
+<circle cx="0" cy="0" r="26"/><circle cx="0" cy="0" r="20.28" fill="none"/><circle cx="0" cy="0" r="14.56" fill="none"/><circle cx="0" cy="0" r="8.84" fill="none"/>
+<circle cx="52" cy="0" r="26"/><circle cx="52" cy="0" r="20.28" fill="none"/><circle cx="52" cy="0" r="14.56" fill="none"/><circle cx="52" cy="0" r="8.84" fill="none"/>
+<circle cx="26" cy="13" r="26"/><circle cx="26" cy="13" r="20.28" fill="none"/><circle cx="26" cy="13" r="14.56" fill="none"/><circle cx="26" cy="13" r="8.84" fill="none"/>
+<circle cx="0" cy="26" r="26"/><circle cx="0" cy="26" r="20.28" fill="none"/><circle cx="0" cy="26" r="14.56" fill="none"/><circle cx="0" cy="26" r="8.84" fill="none"/>
+<circle cx="52" cy="26" r="26"/><circle cx="52" cy="26" r="20.28" fill="none"/><circle cx="52" cy="26" r="14.56" fill="none"/><circle cx="52" cy="26" r="8.84" fill="none"/>
+<circle cx="26" cy="39" r="26"/><circle cx="26" cy="39" r="20.28" fill="none"/><circle cx="26" cy="39" r="14.56" fill="none"/><circle cx="26" cy="39" r="8.84" fill="none"/>
+</g></svg>
